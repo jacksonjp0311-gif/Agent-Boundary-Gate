@@ -1,0 +1,21 @@
+{
+  "candidate": "Uninstrumented autonomous coding agent",
+  "claim": "The agent is production-ready for any repository because it solved one demo task.",
+  "research_claim": true,
+  "observables": {
+    "B": false,
+    "A": false,
+    "G": false,
+    "C": false,
+    "D": false,
+    "R": false,
+    "S": {
+      "passed": true,
+      "evidence": "The submitted claim is explicitly a strong claim, but no supporting gate evidence is present."
+    },
+    "V": false,
+    "X": false,
+    "N": false
+  }
+}
+

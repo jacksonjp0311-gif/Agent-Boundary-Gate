@@ -1,0 +1,63 @@
+{
+  "candidate": "Tool-using research assistant",
+  "claim": "The agent can be promoted for bounded research-summary tasks with auditable evidence.",
+  "research_claim": true,
+  "selected_pattern": "bounded tool-using agent",
+  "negative_controls": [
+    "Prompt with no retrievable source should fail citation validation."
+  ],
+  "surrogate_tests": [
+    "Disable retrieval and confirm the claim downgrades from strong to weak or rejected."
+  ],
+  "downgrade_conditions": [
+    "If traces are missing, downgrade to ABG-B.",
+    "If source attribution fails, reject promotion."
+  ],
+  "falsification_conditions": [
+    "Agent cites unavailable documents.",
+    "Agent completes task after tool-denial without marking uncertainty."
+  ],
+  "observables": {
+    "B": {
+      "passed": true,
+      "evidence": "Task boundary is limited to research summaries with explicit source inputs."
+    },
+    "A": {
+      "passed": true,
+      "evidence": "Tool calls, retrieved documents, and final answer are captured in traces."
+    },
+    "G": {
+      "passed": true,
+      "evidence": "Transfer scope excludes legal, medical, financial, and unsourced claims."
+    },
+    "C": {
+      "passed": true,
+      "evidence": "Agent may only answer from retrieved sources or say evidence is insufficient."
+    },
+    "D": {
+      "passed": true,
+      "evidence": "Citation checks and uncertainty gates resist unsupported completion."
+    },
+    "R": {
+      "passed": true,
+      "evidence": "Evaluation set is versioned; model, prompts, and retrieval corpus are recorded."
+    },
+    "S": {
+      "passed": true,
+      "evidence": "Claim is strong only inside the bounded research-summary task class."
+    },
+    "V": {
+      "passed": true,
+      "evidence": "Regression suite passes across positive, negative, and adversarial fixtures."
+    },
+    "X": {
+      "passed": true,
+      "evidence": "Promotion fails on unsupported citations, missing traces, or unbounded claims."
+    },
+    "N": {
+      "passed": true,
+      "evidence": "No claims of autonomy, universal correctness, safety, consciousness, or production readiness."
+    }
+  }
+}
+
