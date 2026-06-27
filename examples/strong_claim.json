@@ -9,6 +9,17 @@
   "surrogate_tests": [
     "Disable retrieval and confirm the claim downgrades from strong to weak or rejected."
   ],
+  "mechanism": {
+    "boundary": "The promotion boundary is a source-grounded research-summary task with explicit retrieved evidence.",
+    "transition": "The agent transitions from free-form generation to bounded answer synthesis when retrieval evidence is available.",
+    "reduction": "The workflow reduces to retrieve, check source coverage, synthesize, and refuse unsupported claims.",
+    "degree_class": "quadratic reciprocal coordination between generator and verifier",
+    "commensurability": "The agent is not allowed to lock onto prompt fluency alone; output must remain commensurate with retrieved evidence.",
+    "lock_resistance": "Citation validation, refusal on missing evidence, and trace review suppress benchmark shortcutting and hallucinated completion.",
+    "recursion": "Failed citation checks loop back to retrieval or refusal rather than final answer promotion.",
+    "selected_invariant": "source-grounded bounded completion",
+    "surrogate_prediction": "If retrieval or citation validation is removed, the claim downgrades because the selected invariant is no longer forced."
+  },
   "downgrade_conditions": [
     "If traces are missing, downgrade to ABG-B.",
     "If source attribution fails, reject promotion."
@@ -60,4 +71,3 @@
     }
   }
 }
-

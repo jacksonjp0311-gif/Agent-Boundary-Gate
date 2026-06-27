@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from agent_boundary_gate.theory import BoundaryMechanism, TheoryResult
+
 
 class ObservableKey(str, Enum):
     """The ten evidence observables adapted from PCE-style scoring."""
@@ -116,6 +118,7 @@ class AgentAudit:
     downgrade_conditions: tuple[str, ...] = ()
     falsification_conditions: tuple[str, ...] = ()
     metadata: dict[str, Any] = field(default_factory=dict)
+    mechanism: BoundaryMechanism = field(default_factory=BoundaryMechanism)
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> "AgentAudit":
@@ -142,6 +145,7 @@ class AgentAudit:
             downgrade_conditions=tuple(map(str, raw.get("downgrade_conditions", ()))),
             falsification_conditions=tuple(map(str, raw.get("falsification_conditions", ()))),
             metadata=dict(raw.get("metadata", {})),
+            mechanism=BoundaryMechanism.from_raw(raw.get("mechanism")),
         )
 
 
@@ -161,6 +165,7 @@ class AuditResult:
     observable_results: dict[ObservableKey, EvidenceItem]
     negative_control_required: bool
     negative_control_present: bool
+    theory: TheoryResult
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -175,6 +180,7 @@ class AuditResult:
             "required_actions": list(self.required_actions),
             "negative_control_required": self.negative_control_required,
             "negative_control_present": self.negative_control_present,
+            "theory": self.theory.to_dict(),
             "observables": {
                 key.value: {
                     "label": OBSERVABLE_LABELS[key],
@@ -192,4 +198,3 @@ def _optional_str(value: Any) -> str | None:
         return None
     text = str(value).strip()
     return text or None
-

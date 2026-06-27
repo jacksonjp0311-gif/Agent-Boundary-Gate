@@ -1,16 +1,16 @@
 # Agent Boundary Gate
 
-Agent Boundary Gate is a framework-neutral Python tool for deciding whether an agent-system claim is ready to be promoted, should be downgraded, should be treated as an alternative valid pattern, is inconclusive, or should be rejected.
+Agent Boundary Gate is a framework-neutral Python tool for deciding whether an agent-system claim has a real boundary-selection mechanism behind it, or whether it should be downgraded, treated as an alternative pattern, left inconclusive, or rejected.
 
-The project adapts the discipline of the PCE v3.5 document by James Paul Jackson into a general agent-evaluation gate. The source document requires candidate scoring, classification, downgrade rules, negative controls, surrogate tests, falsification surfaces, and non-claim locks. Agent Boundary Gate applies that same operating logic to agent-based systems without depending on LangChain, AutoGen, CrewAI, OpenAI Agents, Claude Code, custom loops, or any other specific runtime.
+The project adapts the theory of the PCE v3.5 document by James Paul Jackson into a general agent-evaluation gate. The source document is not just a table format. Its core theory is that a strong claim must be selected by a boundary mechanism: a sharp boundary, reduction, degree class, commensurability constraint, resistance to rational locking, recursive or fixed-point structure, validation, falsification, and negative-control pressure. Agent Boundary Gate translates that theory into agent systems without depending on LangChain, AutoGen, CrewAI, OpenAI Agents, Claude Code, custom loops, or any other runtime.
 
 ## Why It Exists
 
 Most agent stacks can produce traces, eval scores, benchmarks, or demos. Those are useful, but they do not automatically prove that a claim is bounded, reproducible, transferable, falsifiable, or safe to promote. Agent Boundary Gate fills the missing layer between raw agent telemetry and promotional language.
 
-It asks a narrower question:
+It asks a narrower theory-bearing question:
 
-> Does the evidence support the claim being made about this agent system?
+> What mechanism forces this agent behavior at this boundary, and does the evidence support the claim?
 
 The tool is intentionally conservative. It does not claim to prove autonomy, safety, production readiness, consciousness, general intelligence, or universal correctness.
 
@@ -23,6 +23,38 @@ The tool is intentionally conservative. It does not claim to prove autonomy, saf
 | `ABG-C` | Alternative Valid Agent Pattern | Evidence supports a different valid pattern than the promoted claim. |
 | `ABG-D` | Null or Inconclusive Boundary Case | A boundary or trace exists, but the evidence does not force a promoted claim. |
 | `ABG-E` | Rejected Unsupported Claim | The claim is post-hoc, unbounded, uninstrumented, or missing core evidence. |
+
+## Boundary-Selection Theory
+
+The tool separates evidence completeness from mechanism strength.
+
+A strong agent claim needs both:
+
+1. all ten observables, and
+2. a complete boundary-selection mechanism.
+
+The mechanism layer is the direct theoretical transfer from PCE:
+
+| PCE theory element | Agent-system translation |
+| --- | --- |
+| Boundary | The operating surface where agent behavior changes or becomes selected. |
+| Algebraic reduction | The workflow reduction that explains why the behavior is forced, not incidental. |
+| Degree class | The coordination class: single-step, reciprocal verifier/generator, multi-agent, higher-order, or alternative. |
+| Commensurability | Whether the agent can collapse into easy prompt/template/tool-lock shortcuts. |
+| Diophantine resistance | Resistance to cheap periodic locking: benchmark overfit, prompt mimicry, tool-loop habits, or fluent hallucination. |
+| Recursion / fixed point | The loop, verifier, memory, or retry structure that stabilizes the selected behavior. |
+| Selected invariant | The behavior that remains stable under valid perturbation. |
+| Surrogate test | A perturbation that should downgrade or change the selected behavior if the theory is real. |
+
+In short:
+
+```text
+candidate -> boundary -> reduction -> degree/coordination class
+          -> locking resistance -> selected invariant
+          -> surrogate perturbation -> classification
+```
+
+`ABG-A` is only available when this mechanism is complete. A perfect checklist without a mechanism is rejected or downgraded.
 
 ## Ten Observables
 
@@ -86,6 +118,17 @@ abg examples/rejected_claim.json
   "surrogate_tests": [
     "Disable retrieval and confirm the claim downgrades from strong to weak or rejected."
   ],
+  "mechanism": {
+    "boundary": "The promotion boundary is a source-grounded research-summary task with explicit retrieved evidence.",
+    "transition": "The agent transitions from free-form generation to bounded answer synthesis when retrieval evidence is available.",
+    "reduction": "The workflow reduces to retrieve, check source coverage, synthesize, and refuse unsupported claims.",
+    "degree_class": "quadratic reciprocal coordination between generator and verifier",
+    "commensurability": "The output must remain commensurate with retrieved evidence, not prompt fluency alone.",
+    "lock_resistance": "Citation validation and refusal on missing evidence suppress shortcutting and hallucinated completion.",
+    "recursion": "Failed citation checks loop back to retrieval or refusal.",
+    "selected_invariant": "source-grounded bounded completion",
+    "surrogate_prediction": "Removing retrieval or citation validation downgrades the claim."
+  },
   "observables": {
     "B": { "passed": true, "evidence": "Task boundary is explicit." },
     "A": { "passed": true, "evidence": "Tool calls and state transitions are traced." },
@@ -132,15 +175,14 @@ python -m agent_boundary_gate.cli examples/strong_claim.json --format json
 
 Primary source: [CODEX Delta Phi - Phi Constraint Extremality (PCE v3.5)](https://gist.github.com/jacksonjp0311-gif/87bdf7ef44b82ac9e615f4ec32c87b2f).
 
-The PCE-specific math is not imported as an agent claim. What is reused is the operational structure:
+The PCE-specific phi conclusion is not imported as an agent claim. What is reused is the boundary-selection theory:
 
-- score every candidate against a complete observable surface,
-- assign one explicit outcome class,
-- require negative controls for research-style claims,
-- downgrade weak evidence instead of promoting it,
-- preserve alternative/null/rejected cases,
-- state falsification conditions,
-- preserve non-claim locks.
+- a claim is strong only when a boundary mechanism selects the outcome,
+- rational-locking resistance matters more than surface resemblance,
+- alternative degree or coordination classes are valid outcomes, not failures,
+- weak evidence must downgrade rather than promote,
+- negative controls and surrogate perturbations are required for research-style use,
+- falsification conditions and non-claim locks must stay explicit.
 
 Supporting references:
 
@@ -152,4 +194,3 @@ Supporting references:
 ## License
 
 MIT
-

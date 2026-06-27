@@ -2,6 +2,17 @@
   "candidate": "Uninstrumented autonomous coding agent",
   "claim": "The agent is production-ready for any repository because it solved one demo task.",
   "research_claim": true,
+  "mechanism": {
+    "boundary": "",
+    "transition": "",
+    "reduction": "",
+    "degree_class": "",
+    "commensurability": "",
+    "lock_resistance": "",
+    "recursion": "",
+    "selected_invariant": "",
+    "surrogate_prediction": ""
+  },
   "observables": {
     "B": false,
     "A": false,
@@ -18,4 +29,3 @@
     "N": false
   }
 }
-

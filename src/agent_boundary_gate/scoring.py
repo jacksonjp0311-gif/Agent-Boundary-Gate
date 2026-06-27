@@ -13,6 +13,7 @@ from agent_boundary_gate.models import (
     OUTCOME_LABELS,
     ObservableKey,
 )
+from agent_boundary_gate.theory import BoundaryMechanismClass, evaluate_mechanism
 
 
 CORE_KEYS = (
@@ -49,6 +50,7 @@ def evaluate_audit(audit: AgentAudit) -> AuditResult:
     missing = [key for key, item in audit.observables.items() if not item.passed]
     negative_control_present = bool(audit.negative_controls or audit.surrogate_tests)
     negative_control_required = audit.research_claim
+    theory = evaluate_mechanism(audit.mechanism)
 
     reasons: list[str] = []
     required_actions: list[str] = []
@@ -62,14 +64,24 @@ def evaluate_audit(audit: AgentAudit) -> AuditResult:
     if not audit.observables[ObservableKey.NON_CLAIM_LOCKS].passed:
         required_actions.append("Restore non-claim locks before promotion.")
 
+    if theory.mechanism_class is BoundaryMechanismClass.REJECTED:
+        required_actions.append("Identify the agent boundary-selection surface before promotion.")
+    elif theory.mechanism_class is BoundaryMechanismClass.NULL:
+        required_actions.append("Add the reduction, selected invariant, or transition mechanism that explains the agent behavior.")
+    elif theory.mechanism_class is BoundaryMechanismClass.WEAK:
+        required_actions.append("Complete the lock-resistance and surrogate-prediction mechanism before strong promotion.")
+
+    for field_name in theory.missing_fields:
+        required_actions.append(f"Provide mechanism field: {field_name}.")
+
     if missing:
         for key in missing:
             required_actions.append(f"Provide evidence for {key.value}: {key.name.lower().replace('_', ' ')}.")
 
-    outcome = _classify(audit, score, negative_control_required, negative_control_present)
+    outcome = _classify(audit, score, negative_control_required, negative_control_present, theory.mechanism_class)
 
     if outcome is AgentOutcome.A:
-        reasons.append("All ten observables passed and required comparison discipline is satisfied.")
+        reasons.append("All ten observables pass and the boundary-selection mechanism is strong.")
     elif outcome is AgentOutcome.B:
         reasons.append("The claim has substantial support but fails at least one strong-promotion observable.")
     elif outcome is AgentOutcome.C:
@@ -78,6 +90,7 @@ def evaluate_audit(audit: AgentAudit) -> AuditResult:
         reasons.append("A boundary or trace exists, but the evidence does not force a promoted claim.")
     else:
         reasons.append("The claim is unsupported, post-hoc, or missing core boundary evidence.")
+    reasons.extend(theory.reasons)
 
     return AuditResult(
         candidate=audit.candidate,
@@ -92,6 +105,7 @@ def evaluate_audit(audit: AgentAudit) -> AuditResult:
         observable_results=audit.observables,
         negative_control_required=negative_control_required,
         negative_control_present=negative_control_present,
+        theory=theory,
     )
 
 
@@ -100,6 +114,7 @@ def _classify(
     score: float,
     negative_control_required: bool,
     negative_control_present: bool,
+    mechanism_class: BoundaryMechanismClass,
 ) -> AgentOutcome:
     passed = audit.observables
     all_passed = all(item.passed for item in passed.values())
@@ -107,8 +122,19 @@ def _classify(
     selected_pattern = (audit.selected_pattern or "").lower()
     claim_text = audit.claim.lower()
 
-    if all_passed and (not negative_control_required or negative_control_present):
+    if (
+        all_passed
+        and mechanism_class is BoundaryMechanismClass.STRONG
+        and (not negative_control_required or negative_control_present)
+    ):
         return AgentOutcome.A
+
+    if mechanism_class is BoundaryMechanismClass.ALTERNATIVE:
+        if score >= 0.6 and passed[ObservableKey.STATUS_CLASS].passed:
+            return AgentOutcome.C
+
+    if mechanism_class is BoundaryMechanismClass.REJECTED:
+        return AgentOutcome.E
 
     if "alternative" in selected_pattern or "alternative" in claim_text:
         if score >= 0.6 and passed[ObservableKey.STATUS_CLASS].passed:
@@ -138,6 +164,7 @@ def result_to_markdown(result: AuditResult) -> str:
         f"**Claim:** {result.claim}",
         f"**Outcome:** {result.outcome.value} - {result.outcome_label}",
         f"**Score:** {result.passed_count}/{result.total_count} ({result.score:.3f})",
+        f"**Mechanism:** {result.theory.mechanism_class.value} ({result.theory.mechanism_score:.3f})",
         f"**Negative control required:** {str(result.negative_control_required).lower()}",
         f"**Negative control present:** {str(result.negative_control_present).lower()}",
         "",
