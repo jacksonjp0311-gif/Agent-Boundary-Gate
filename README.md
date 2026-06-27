@@ -1,16 +1,34 @@
 # Agent Boundary Gate
 
+**A theory-driven promotion gate for agent systems.**
+
+Agent Boundary Gate helps answer one hard question before an agent capability is trusted, reused, published, or promoted:
+
+> What mechanism forces this agent behavior at this boundary, and does the evidence support the claim?
+
 Agent Boundary Gate is a framework-neutral Python tool for deciding whether an agent-system claim has a real boundary-selection mechanism behind it, or whether it should be downgraded, treated as an alternative pattern, left inconclusive, or rejected.
 
 The project adapts the theory of the PCE v3.5 document by James Paul Jackson into a general agent-evaluation gate. The source document is not just a table format. Its core theory is that a strong claim must be selected by a boundary mechanism: a sharp boundary, reduction, degree class, commensurability constraint, resistance to rational locking, recursive or fixed-point structure, validation, falsification, and negative-control pressure. Agent Boundary Gate translates that theory into agent systems without depending on LangChain, AutoGen, CrewAI, OpenAI Agents, Claude Code, custom loops, or any other runtime.
 
+```text
+agent trace + claim + boundary mechanism -> ABG classification
+```
+
+## What It Does
+
+Agent Boundary Gate turns agent evidence into one of five explicit outcomes:
+
+- `ABG-A`: strong, bounded, mechanism-backed claim
+- `ABG-B`: useful but incomplete claim
+- `ABG-C`: valid alternative pattern
+- `ABG-D`: inconclusive boundary case
+- `ABG-E`: rejected unsupported claim
+
+It is useful anywhere an agent platform needs a conservative decision between "the agent did something once" and "this behavior is stable enough to trust or register."
+
 ## Why It Exists
 
 Most agent stacks can produce traces, eval scores, benchmarks, or demos. Those are useful, but they do not automatically prove that a claim is bounded, reproducible, transferable, falsifiable, or safe to promote. Agent Boundary Gate fills the missing layer between raw agent telemetry and promotional language.
-
-It asks a narrower theory-bearing question:
-
-> What mechanism forces this agent behavior at this boundary, and does the evidence support the claim?
 
 The tool is intentionally conservative. It does not claim to prove autonomy, safety, production readiness, consciousness, general intelligence, or universal correctness.
 
@@ -74,7 +92,8 @@ candidate -> boundary -> reduction -> degree/coordination class
 ## Install
 
 ```powershell
-cd "$env:USERPROFILE\OneDrive\Desktop\agent-boundary-gate"
+git clone https://github.com/jacksonjp0311-gif/Agent-Boundary-Gate.git
+cd Agent-Boundary-Gate
 python -m pip install -e .[dev]
 ```
 
@@ -102,6 +121,14 @@ Evaluate a rejected claim:
 
 ```powershell
 abg examples/rejected_claim.json
+```
+
+Typical strong output:
+
+```text
+Outcome: ABG-A - Strong Agent Boundary Claim
+Score: 10/10
+Mechanism: mechanism-strong
 ```
 
 ## Input Format
@@ -162,6 +189,16 @@ Agent Boundary Gate is not another benchmark, judge prompt, or tracing backend. 
 - safety and policy assertions.
 
 The cross-domain design is deliberate. LangSmith separates offline evaluation from online production monitoring and supports human, code, LLM-as-judge, and pairwise evaluators. OpenTelemetry's GenAI conventions provide standard fields for agents, conversations, prompts, responses, tool calls, and evaluation scores. The paper *AI Agents That Matter* argues that agent evaluation needs cost awareness, benchmark separation by user need, holdout discipline, standardization, and reproducibility. Agent Boundary Gate turns those lessons into a small, runtime-independent decision layer.
+
+## AGNT Integration
+
+AGNT can use Agent Boundary Gate as a promotion layer:
+
+```text
+AGNT run trace -> audit JSON -> abg -> registry / ledger / promotion decision
+```
+
+See [docs/agnt_integration.md](docs/agnt_integration.md) for a practical integration path.
 
 ## Development
 

@@ -24,6 +24,11 @@ classifiers = [
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/jacksonjp0311-gif/Agent-Boundary-Gate"
+Repository = "https://github.com/jacksonjp0311-gif/Agent-Boundary-Gate"
+Issues = "https://github.com/jacksonjp0311-gif/Agent-Boundary-Gate/issues"
+
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 
@@ -34,4 +39,3 @@ agent-boundary-gate = "agent_boundary_gate.cli:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-
